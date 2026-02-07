@@ -75,7 +75,7 @@ const PresentationView: React.FC<PresentationViewProps> = ({ slides, onExit, onS
       />
 
       {/* Slide content */}
-      <div className="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 overflow-auto">
+      <div className="flex-1 flex justify-center px-8 sm:px-16 py-12 overflow-auto">
         <div
           ref={slideRef}
           key={currentIndex}

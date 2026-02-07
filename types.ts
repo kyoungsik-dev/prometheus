@@ -35,6 +35,7 @@ export interface LectureInfo {
   targetAudience: string;
   keywords: string;
   classHours: number;
+  slideCount: number;
 }
 
 export interface SavedLecture {

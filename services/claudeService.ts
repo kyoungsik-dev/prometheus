@@ -169,12 +169,12 @@ export const generateLectureMaterial = async (syllabusText: string, answers: Ans
       - 수업시수: ${info.classHours}시간
     ` : '';
 
+    const targetSlides = info.slideCount || Math.round(info.classHours * 17);
     const slidesGuidance = info ? `
       **VOLUME GUIDELINE (CRITICAL):**
       - This lecture is **${info.classHours} hour(s)** long.
-      - For a 1-hour lecture, generate approximately 15-20 slides.
-      - Scale proportionally: for ${info.classHours} hour(s), generate approximately **${Math.round(info.classHours * 17)} slides** (±3).
-      - Each slide should contain enough content to fill about 3-4 minutes of lecture time.
+      - The user requested approximately **${targetSlides} slides**. Generate close to this number (±5 is acceptable).
+      - Each slide should contain enough content to fill about ${Math.round((info.classHours * 60) / targetSlides)} minutes of lecture time.
       - Include breaks/활동 slides every 30-45 minutes for lectures longer than 1 hour.
       ${info.companyName ? `- The title slide should include the company name: "${info.companyName}".` : ''}
       ${info.className ? `- The lecture title should be: "${info.className}".` : ''}
@@ -183,16 +183,16 @@ export const generateLectureMaterial = async (syllabusText: string, answers: Ans
     ` : '';
 
     const prompt = `
-      You are a world-class educational content creator. 
-      Create a comprehensive lecture slide deck outline and content in Markdown format based on the syllabus, lecture metadata, and user clarifications.
-      
+      You are a world-class educational content creator.
+      Your task has TWO phases: (1) Draft the lecture slides, then (2) Self-review and revise.
+
       **IMPORTANT**: All generated content must be in **Korean** (한국어).
 
       **STRICT RULE**: 
       - DO NOT include any introductory remarks, conversational filler, or summary of the request.
-      - DO NOT start with phrases like "제공해주신...", "요청하신...", "작성된 강의 교안입니다."
+      - DO NOT output review notes, checklists, or meta-commentary.
+      - ONLY output the FINAL revised Markdown lecture content.
       - START IMMEDIATELY with the first slide header (# Title).
-      - ONLY output the Markdown lecture content.
 
       ${infoBlock}
 
@@ -221,6 +221,21 @@ export const generateLectureMaterial = async (syllabusText: string, answers: Ans
           *   **Speaker Notes**: For every slide, add a 'Speaker Notes:' section in blockquotes (>) at the bottom of the slide section.
       3.  **Tone**: Adapt to the user's clarified audience and tone.
       4.  **Visuals**: Suggest an image description for key slides in italic *(Image suggestion: ...)*.
+
+      ---
+
+      **PHASE 2 — SELF-REVIEW (perform internally before outputting):**
+      After drafting all slides, review every slide against ALL of the following criteria and revise as needed.
+      Do NOT output the review itself — only output the final, revised slides.
+
+      Review checklist:
+      1. **정확성** — 기술 용어, 코드 예제, 수치, 개념 설명이 정확한가? 잘못된 정보가 있으면 수정하라.
+      2. **대상 적합성** — 대상(${info?.targetAudience || '수업 대상'})이 이해할 수 있는 수준인가? 너무 쉽거나 어렵지 않은가? 수준에 맞게 조정하라.
+      3. **흐름과 구성** — 슬라이드 순서가 자연스러운가? 앞 내용이 뒤 내용의 선행 지식이 되는가? 순서가 부적절하면 재배치하라.
+      4. **설명 방법** — 더 직관적인 비유, 예제, 시각적 설명이 가능한가? 추상적 설명은 구체적 비유나 예시로 보강하라.
+      5. **실무 연결** — 해당 기업(${info?.companyName || '기업'}, 업종)의 실무와 연결된 예시가 충분한가? 부족하면 실무 사례를 추가하라.
+      6. **분량 균형** — 슬라이드마다 내용 양이 적절한가? 너무 빈약한 슬라이드는 보강하고, 너무 빽빽한 슬라이드는 분할하라.
+      7. **중복·누락** — 겹치는 내용은 없는가? 빠진 핵심 내용은 없는가? 중복은 제거하고 누락은 보충하라.
     `;
 
     const response = await client.messages.create({

@@ -17,6 +17,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ onContentReady, isLoading }) =>
   const [targetAudience, setTargetAudience] = useState('');
   const [keywords, setKeywords] = useState('');
   const [classHours, setClassHours] = useState<number>(1);
+  const [slideCount, setSlideCount] = useState<number>(20);
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
@@ -75,6 +76,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ onContentReady, isLoading }) =>
       targetAudience,
       keywords,
       classHours,
+      slideCount,
     });
   };
 
@@ -153,6 +155,23 @@ const FileUpload: React.FC<FileUploadProps> = ({ onContentReady, isLoading }) =>
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm font-bold">시간</span>
             </div>
+          </div>
+          <div className="sm:col-span-2">
+            <label className={labelClass}>슬라이드 수 (목표)</label>
+            <div className="relative">
+              <input
+                type="number"
+                min={5}
+                max={200}
+                className={inputClass + " pr-10"}
+                placeholder="20"
+                value={slideCount}
+                onChange={(e) => setSlideCount(Math.max(5, parseInt(e.target.value) || 20))}
+                disabled={isBusy}
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm font-bold">장</span>
+            </div>
+            <p className="text-[11px] text-stone-400 mt-1.5 ml-1">생성되는 슬라이드 수는 다소 차이가 있을 수 있습니다.</p>
           </div>
           <div className="sm:col-span-2">
             <label className={labelClass}>수업내용 주요 키워드</label>

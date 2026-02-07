@@ -76,6 +76,18 @@ const ResultView: React.FC<ResultViewProps> = ({ content, onReset, onGenerateSli
     recognition.start();
   };
 
+  const handleDeleteSlide = () => {
+    if (slides.length <= 1) {
+      alert("마지막 슬라이드는 삭제할 수 없습니다.");
+      return;
+    }
+    if (!confirm(`슬라이드 ${currentIndex + 1}을(를) 삭제하시겠습니까?`)) return;
+    const newSlides = slides.filter((_, i) => i !== currentIndex);
+    setSlides(newSlides);
+    setCurrentIndex(prev => Math.min(prev, newSlides.length - 1));
+    setIsSaved(false);
+  };
+
   const handleRefineSlide = async () => {
     if (!instruction.trim()) return;
     setIsUpdating(true);
@@ -128,7 +140,7 @@ const ResultView: React.FC<ResultViewProps> = ({ content, onReset, onGenerateSli
             onClick={() => onGenerateSlides(slides.join('\n'))} 
             className="px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold hover:bg-orange-700 transition-all flex items-center shadow-xl shadow-orange-100 group"
           >
-            <svg className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M7 4V2m0 2a2 2 0 100 4m0-4a2 2 0 110 4m10-4V2m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-5 6a2 2 0 100 4m0-4a2 2 0 110 4m-9-8h14M5 12h14"></path></svg>
+            <svg className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
             슬라이드 생성
           </button>
         </div>
@@ -179,28 +191,42 @@ const ResultView: React.FC<ResultViewProps> = ({ content, onReset, onGenerateSli
         {/* Side Editor Panel */}
         <div className="lg:col-span-4 lg:sticky lg:top-32 space-y-4">
           {/* Slide Navigation */}
-          <div className="bg-white rounded-2xl border border-stone-200/60 card-shadow p-5 flex justify-between items-center">
-            <button 
-              onClick={handlePrev} 
-              disabled={currentIndex === 0} 
-              className="w-11 h-11 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-center hover:bg-stone-100 hover:border-orange-300 disabled:opacity-30 transition-all group"
-            >
-              <svg className="w-5 h-5 text-stone-600 group-hover:text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            
-            <div className="flex items-center space-x-3">
-              <span className="text-xl font-extrabold text-stone-900">{currentIndex + 1}</span>
-              <span className="text-stone-300">/</span>
-              <span className="text-sm font-bold text-stone-400">{slides.length}</span>
+          <div className="bg-white rounded-2xl border border-stone-200/60 card-shadow p-4">
+            <div className="flex justify-between items-center">
+              <button 
+                onClick={handlePrev} 
+                disabled={currentIndex === 0} 
+                className="w-11 h-11 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-center hover:bg-stone-100 hover:border-orange-300 disabled:opacity-30 transition-all group"
+              >
+                <svg className="w-5 h-5 text-stone-600 group-hover:text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7"></path></svg>
+              </button>
+              
+              <div className="flex items-center space-x-3">
+                <span className="text-xl font-extrabold text-stone-900">{currentIndex + 1}</span>
+                <span className="text-stone-300">/</span>
+                <span className="text-sm font-bold text-stone-400">{slides.length}</span>
+              </div>
+
+              <button 
+                onClick={handleNext} 
+                disabled={currentIndex === slides.length - 1} 
+                className="w-11 h-11 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-center hover:bg-stone-100 hover:border-orange-300 disabled:opacity-30 transition-all group"
+              >
+                <svg className="w-5 h-5 text-stone-600 group-hover:text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"></path></svg>
+              </button>
             </div>
 
-            <button 
-              onClick={handleNext} 
-              disabled={currentIndex === slides.length - 1} 
-              className="w-11 h-11 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-center hover:bg-stone-100 hover:border-orange-300 disabled:opacity-30 transition-all group"
-            >
-              <svg className="w-5 h-5 text-stone-600 group-hover:text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"></path></svg>
-            </button>
+            {/* Slide Actions */}
+            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-stone-100">
+              <button
+                onClick={handleDeleteSlide}
+                disabled={slides.length <= 1 || isUpdating}
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-stone-500 hover:text-red-500 hover:bg-red-50 disabled:opacity-30 transition-all"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                슬라이드 삭제
+              </button>
+            </div>
           </div>
 
           {/* Smart Editor */}
