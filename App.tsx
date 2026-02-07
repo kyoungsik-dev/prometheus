@@ -7,6 +7,7 @@ import RefinementForm from './components/RefinementForm';
 import ResultView from './components/ResultView';
 import PresentationView from './components/PresentationView';
 import HomeView from './components/HomeView';
+import LoadingView from './components/LoadingView';
 
 const STORAGE_KEY = 'lecturegen_saved_materials_v2';
 
@@ -125,6 +126,7 @@ const App: React.FC = () => {
     try {
       const slides = await generateHTMLSlides(content);
       setHtmlSlides(slides);
+      handleSaveLecture(content, slides);
       setStep(AppStep.PRESENTATION);
     } catch (error) {
       alert("슬라이드 생성 중 오류가 발생했습니다.");
@@ -194,15 +196,41 @@ const App: React.FC = () => {
             />
           )}
 
-          {(step === AppStep.UPLOAD || step === AppStep.ANALYZING) && (
+          {step === AppStep.UPLOAD && (
             <FileUpload onContentReady={handleSyllabusUpload} isLoading={loading} />
           )}
 
-          {(step === AppStep.REFINE || step === AppStep.GENERATING) && (
+          {step === AppStep.ANALYZING && (
+            <LoadingView
+              title="강의계획서를 분석하고 있습니다"
+              stages={[
+                "문서 구조를 파악하고 있습니다...",
+                "핵심 정보를 추출하고 있습니다...",
+                "추가 질문을 구성하고 있습니다...",
+              ]}
+              stageInterval={5000}
+            />
+          )}
+
+          {step === AppStep.REFINE && (
             <RefinementForm 
               questions={questions} 
               onSubmit={handleGeneration} 
               isLoading={loading}
+            />
+          )}
+
+          {step === AppStep.GENERATING && (
+            <LoadingView
+              title="강의 자료를 생성하고 있습니다"
+              stages={[
+                "강의 구조를 설계하고 있습니다...",
+                "슬라이드 내용을 작성하고 있습니다...",
+                "발표자 노트를 추가하고 있습니다...",
+                "내용의 정확성을 검토하고 있습니다...",
+                "대상 수준에 맞게 조정하고 있습니다...",
+                "최종 점검 중입니다...",
+              ]}
             />
           )}
 
@@ -212,20 +240,23 @@ const App: React.FC = () => {
               onReset={handleReset} 
               onGenerateSlides={handleSlideGeneration} 
               onSave={handleSaveLecture}
+              hasSlides={htmlSlides.length > 0}
+              onViewSlides={() => setStep(AppStep.PRESENTATION)}
             />
           )}
 
           {step === AppStep.SLIDE_GENERATING && (
-            <div className="flex flex-col items-center justify-center py-32 animate-in fade-in duration-500">
-              <div className="relative mb-8">
-                <div className="w-20 h-20 border-4 border-stone-200 border-t-orange-500 rounded-full animate-spin"></div>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-3 h-3 bg-orange-500 rounded-full animate-ping"></div>
-                </div>
-              </div>
-              <h3 className="text-2xl font-extrabold text-stone-800 mb-3 tracking-tight">슬라이드를 생성하고 있습니다</h3>
-              <p className="text-stone-500 font-medium text-center max-w-md">AI가 강의 자료를 분석하여 시각적으로 최적화된 프레젠테이션 슬라이드를 제작하고 있습니다...</p>
-            </div>
+            <LoadingView
+              title="프레젠테이션 슬라이드를 제작하고 있습니다"
+              stages={[
+                "마크다운을 분석하고 있습니다...",
+                "슬라이드 레이아웃을 디자인하고 있습니다...",
+                "코드 블록에 구문 강조를 적용하고 있습니다...",
+                "시각 요소를 배치하고 있습니다...",
+                "16:9 비율에 맞게 최적화하고 있습니다...",
+                "마무리 작업 중입니다...",
+              ]}
+            />
           )}
 
           {step === AppStep.PRESENTATION && (

@@ -6,6 +6,8 @@ interface ResultViewProps {
   onReset: () => void;
   onGenerateSlides: (updatedContent: string) => void;
   onSave: (content: string) => void;
+  hasSlides?: boolean;
+  onViewSlides?: () => void;
 }
 
 const parseSlides = (markdown: string): string[] => {
@@ -28,7 +30,7 @@ const renderMarkdown = (text: string) => {
     .replace(/\n/gim, '<br />');
 };
 
-const ResultView: React.FC<ResultViewProps> = ({ content, onReset, onGenerateSlides, onSave }) => {
+const ResultView: React.FC<ResultViewProps> = ({ content, onReset, onGenerateSlides, onSave, hasSlides, onViewSlides }) => {
   const [slides, setSlides] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [instruction, setInstruction] = useState('');
@@ -136,13 +138,23 @@ const ResultView: React.FC<ResultViewProps> = ({ content, onReset, onGenerateSli
               <><svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>프로젝트 저장</>
             )}
           </button>
-          <button 
-            onClick={() => onGenerateSlides(slides.join('\n'))} 
-            className="px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold hover:bg-orange-700 transition-all flex items-center shadow-xl shadow-orange-100 group"
-          >
-            <svg className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-            슬라이드 생성
-          </button>
+          {hasSlides && onViewSlides ? (
+            <button 
+              onClick={onViewSlides} 
+              className="px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold hover:bg-orange-700 transition-all flex items-center shadow-xl shadow-orange-100 group"
+            >
+              <svg className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              슬라이드 보기
+            </button>
+          ) : (
+            <button 
+              onClick={() => onGenerateSlides(slides.join('\n'))} 
+              className="px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold hover:bg-orange-700 transition-all flex items-center shadow-xl shadow-orange-100 group"
+            >
+              <svg className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+              슬라이드 생성
+            </button>
+          )}
         </div>
       </div>
 
